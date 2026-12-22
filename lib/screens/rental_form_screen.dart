@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:moto_rent/moto_rent.dart';
 import '../app_services.dart';
-import '../main.dart';
 import 'common.dart';
 
 class RentalFormScreen extends StatefulWidget {
@@ -12,153 +11,106 @@ class RentalFormScreen extends StatefulWidget {
 }
 
 class _RentalFormScreenState extends State<RentalFormScreen> {
-  final AppServices services = AppServices.instance;
+  final services = AppServices.instance;
   Customer? _customer;
   Motorbike? _bike;
-  DateTime? _start;
-  DateTime? _end;
+  DateTime _startDate = DateTime.now();
+  DateTime _endDate = DateTime.now().add(const Duration(days: 1));
   String? _error;
 
+  int get _days {
+    final diff = _endDate.difference(_startDate).inDays;
+    return diff < 1 ? 1 : diff;
+  }
+
+  Future<void> _pickDate({required bool isStart}) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: isStart ? _startDate : _endDate,
+      firstDate: DateTime(2024),
+      lastDate: DateTime(2030),
+    );
+    if (picked == null) return;
+    setState(() {
+      if (isStart) {
+        _startDate = picked;
+      } else {
+        _endDate = picked;
+      }
+    });
+  }
+
   void _create() {
-    final customer = _customer;
-    final bike = _bike;
-    final start = _start;
-    final end = _end;
-    if (customer == null || bike == null || start == null || end == null) {
-      setState(() => _error = 'Select a customer, a motorbike and both dates');
+    if (_customer == null || _bike == null) {
+      setState(() => _error = 'Select a customer and a motorbike');
       return;
     }
     try {
-      final rental = services.rentals.createRental(customer, bike, start, end);
-      services.save();
-      Navigator.of(context).pop('Rental ${rental.id} created');
-    } catch (error) {
-      setState(() => _error = errorMessage(error));
+      services.rentals.createRental(_customer!, _bike!, _startDate, _endDate);
+      Navigator.of(context).pop();
+    } catch (e) {
+      setState(() => _error = e.toString());
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final customers = services.customers.all;
-    final availableBikes = services.motorbikes.list(status: MotorbikeStatus.available);
-
-    // The fee is calculated with the real rules (nothing is saved yet).
-    FeeQuote? quote;
-    String? quoteError;
-    final bike = _bike;
-    final start = _start;
-    final end = _end;
-    if (bike != null && start != null && end != null) {
-      try {
-        quote = services.rentals.calculateFee(bike, start, end);
-      } catch (error) {
-        quoteError = errorMessage(error);
-      }
-    }
+    final availableBikes = services.motorbikes.available;
+    final total = _bike == null ? 0.0 : _days * _bike!.dailyPrice;
 
     return Scaffold(
       appBar: AppBar(title: const Text('New Rental')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          AppDropdown<Customer>(
-            label: 'Customer',
-            hintText: customers.isEmpty ? 'Add a customer first' : 'Select customer',
+          DropdownButtonFormField<Customer>(
             value: _customer,
-            items: customers,
-            itemLabel: (item) => '${item.name} (${item.phone})',
+            decoration: const InputDecoration(labelText: 'Customer', filled: true),
+            items: customers
+                .map((c) => DropdownMenuItem(value: c, child: Text('${c.name} (${c.phone})')))
+                .toList(),
             onChanged: (value) => setState(() => _customer = value),
           ),
           const SizedBox(height: 16),
-          AppDropdown<Motorbike>(
-            label: 'Motorbike',
-            hintText: availableBikes.isEmpty ? 'No motorbike available' : 'Select motorbike',
+          DropdownButtonFormField<Motorbike>(
             value: _bike,
-            items: availableBikes,
-            itemLabel: (item) =>
-                '${item.plateNumber} (${formatCents(item.dailyPriceCents)} / day)',
+            decoration: const InputDecoration(labelText: 'Motorbike', filled: true),
+            items: availableBikes
+                .map((b) => DropdownMenuItem(
+                      value: b,
+                      child: Text('${b.plateNumber} (${formatMoney(b.dailyPrice)}/day)'),
+                    ))
+                .toList(),
             onChanged: (value) => setState(() => _bike = value),
           ),
           const SizedBox(height: 16),
-          DateField(
-            label: 'Start date',
-            value: _start,
-            onChanged: (date) => setState(() => _start = date),
+          ListTile(
+            tileColor: Colors.white,
+            title: const Text('Start date'),
+            subtitle: Text(formatDate(_startDate)),
+            trailing: const Icon(Icons.calendar_today),
+            onTap: () => _pickDate(isStart: true),
           ),
-          const SizedBox(height: 16),
-          DateField(
-            label: 'End date',
-            value: _end,
-            onChanged: (date) => setState(() => _end = date),
-          ),
-          const SizedBox(height: 16),
-          TotalFeeBox(quote: quote, message: quoteError),
-          ErrorMessage(message: _error),
           const SizedBox(height: 8),
-          AppButton(label: 'Create Rental', onPressed: _create),
-        ],
-      ),
-    );
-  }
-}
-
-/// Shows the total fee before the rental is created.
-class TotalFeeBox extends StatelessWidget {
-  const TotalFeeBox({super.key, this.quote, this.message});
-
-  final FeeQuote? quote;
-  final String? message;
-
-  @override
-  Widget build(BuildContext context) {
-    final current = quote;
-    final lines = <String>[];
-    var total = '';
-    if (current != null) {
-      final days = current.rentalDays;
-      lines.add(
-        '$days day${days == 1 ? '' : 's'} × ${formatCents(current.dailyPriceCents)} / day',
-      );
-      if (current.discountPercent > 0) {
-        lines.add(
-          'Discount ${current.discountPercent}%: -${formatCents(current.discountCents)}',
-        );
-      }
-      total = formatCents(current.rentalFeeCents);
-    } else {
-      lines.add(message ?? 'Select a motorbike and both dates');
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Total fee',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.accent),
-                ),
-                const SizedBox(height: 4),
-                for (final line in lines)
-                  Text(line, style: const TextStyle(fontSize: 12, color: AppColors.surface)),
-              ],
-            ),
+          ListTile(
+            tileColor: Colors.white,
+            title: const Text('End date'),
+            subtitle: Text(formatDate(_endDate)),
+            trailing: const Icon(Icons.calendar_today),
+            onTap: () => _pickDate(isStart: false),
           ),
+          const SizedBox(height: 16),
           Text(
-            total,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: AppColors.accent,
-            ),
+            'Total ($_days day(s)): ${formatMoney(total)}',
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
+          if (_error != null) ...[
+            const SizedBox(height: 12),
+            Text(_error!, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+          ],
+          const SizedBox(height: 20),
+          AppButton(label: 'Create Rental', onPressed: _create),
         ],
       ),
     );
