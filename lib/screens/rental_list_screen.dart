@@ -15,20 +15,22 @@ class RentalListScreen extends StatefulWidget {
 }
 
 class _RentalListScreenState extends State<RentalListScreen> {
-  final services = AppServices.instance;
+  final AppServices services = AppServices.instance;
 
   Future<void> _openForm() async {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (context) => const RentalFormScreen()),
     );
-    if (mounted) setState(() {});
+    setState(() {});
   }
 
   Future<void> _openRental(Rental rental) async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => RentalDetailScreen(rental: rental)),
+      MaterialPageRoute(
+        builder: (context) => RentalDetailScreen(rental: rental),
+      ),
     );
-    if (mounted) setState(() {});
+    setState(() {});
   }
 
   @override
@@ -44,23 +46,37 @@ class _RentalListScreenState extends State<RentalListScreen> {
               itemCount: rentals.length,
               itemBuilder: (context, index) {
                 final rental = rentals[index];
-                final label = rental.isReturned
-                    ? 'Returned'
-                    : (rental.isPaid ? 'Paid' : 'Unpaid');
-                final color = rental.isReturned
-                    ? AppColors.background
-                    : (rental.isPaid ? AppColors.primary : AppColors.accent);
-                final textColor = (!rental.isReturned && rental.isPaid)
-                    ? Colors.white
-                    : AppColors.text;
+
+                String label = 'Unpaid';
+                Color badgeColor = AppColors.accent;
+                Color textColor = AppColors.text;
+
+                if (rental.isReturned) {
+                  label = 'Returned';
+                  badgeColor = AppColors.background;
+                  textColor = AppColors.text;
+                } else if (rental.isPaid) {
+                  label = 'Paid';
+                  badgeColor = AppColors.primary;
+                  textColor = Colors.white;
+                }
 
                 return Card(
                   color: AppColors.surface,
                   child: ListTile(
                     leading: const Icon(Icons.receipt_long, color: AppColors.primary),
-                    title: Text(rental.customer.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                    subtitle: Text('${rental.motorbike.plateNumber} | ${formatMoney(rental.totalFee)}'),
-                    trailing: StatusBadge(label: label, color: color, textColor: textColor),
+                    title: Text(
+                      rental.customer.name,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: Text(
+                      '${rental.motorbike.plateNumber} | ${formatMoney(rental.totalFee)}',
+                    ),
+                    trailing: StatusBadge(
+                      label: label,
+                      color: badgeColor,
+                      textColor: textColor,
+                    ),
                     onTap: () => _openRental(rental),
                   ),
                 );

@@ -10,9 +10,9 @@ class MotorbikeFormScreen extends StatefulWidget {
 }
 
 class _MotorbikeFormScreenState extends State<MotorbikeFormScreen> {
-  final services = AppServices.instance;
-  final _plateController = TextEditingController();
-  final _priceController = TextEditingController();
+  final AppServices services = AppServices.instance;
+  final TextEditingController _plateController = TextEditingController();
+  final TextEditingController _priceController = TextEditingController();
   String? _error;
 
   @override
@@ -23,11 +23,14 @@ class _MotorbikeFormScreenState extends State<MotorbikeFormScreen> {
   }
 
   void _save() {
-    final price = double.tryParse(_priceController.text.trim());
+    double? price = double.tryParse(_priceController.text.trim());
     if (price == null || price <= 0) {
-      setState(() => _error = 'Enter a valid price');
+      setState(() {
+        _error = 'Enter a valid price';
+      });
       return;
     }
+
     try {
       services.motorbikes.add(
         plateNumber: _plateController.text,
@@ -35,7 +38,9 @@ class _MotorbikeFormScreenState extends State<MotorbikeFormScreen> {
       );
       Navigator.of(context).pop();
     } catch (e) {
-      setState(() => _error = e.toString());
+      setState(() {
+        _error = e.toString();
+      });
     }
   }
 
@@ -62,10 +67,14 @@ class _MotorbikeFormScreenState extends State<MotorbikeFormScreen> {
               filled: true,
             ),
           ),
-          if (_error != null) ...[
-            const SizedBox(height: 12),
-            Text(_error!, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
-          ],
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                _error!,
+                style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+              ),
+            ),
           const SizedBox(height: 20),
           AppButton(label: 'Save', onPressed: _save),
         ],

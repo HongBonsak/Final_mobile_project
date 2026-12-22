@@ -10,9 +10,9 @@ class CustomerFormScreen extends StatefulWidget {
 }
 
 class _CustomerFormScreenState extends State<CustomerFormScreen> {
-  final services = AppServices.instance;
-  final _nameController = TextEditingController();
-  final _phoneController = TextEditingController();
+  final AppServices services = AppServices.instance;
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _phoneController = TextEditingController();
   String? _error;
 
   @override
@@ -30,7 +30,9 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
       );
       Navigator.of(context).pop();
     } catch (e) {
-      setState(() => _error = e.toString());
+      setState(() {
+        _error = e.toString();
+      });
     }
   }
 
@@ -43,18 +45,28 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
         children: [
           TextField(
             controller: _nameController,
-            decoration: const InputDecoration(labelText: 'Name', filled: true),
+            decoration: const InputDecoration(
+              labelText: 'Name',
+              filled: true,
+            ),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _phoneController,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(labelText: 'Phone number', filled: true),
+            decoration: const InputDecoration(
+              labelText: 'Phone number',
+              filled: true,
+            ),
           ),
-          if (_error != null) ...[
-            const SizedBox(height: 12),
-            Text(_error!, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
-          ],
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                _error!,
+                style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+              ),
+            ),
           const SizedBox(height: 20),
           AppButton(label: 'Save', onPressed: _save),
         ],

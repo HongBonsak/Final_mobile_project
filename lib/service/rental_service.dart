@@ -4,18 +4,34 @@ import '../model/rental.dart';
 import 'motorbike_service.dart';
 
 class RentalService {
-  RentalService({required this.motorbikes});
-
   final MotorbikeService motorbikes;
   final List<Rental> _rentals = [];
 
-  List<Rental> get all => List.unmodifiable(_rentals);
+  RentalService({required this.motorbikes});
 
-  List<Rental> get activeRentals =>
-      _rentals.where((r) => r.isActive).toList();
+  List<Rental> get all {
+    return List.unmodifiable(_rentals);
+  }
 
-  List<Rental> get completedRentals =>
-      _rentals.where((r) => r.isReturned).toList();
+  List<Rental> get activeRentals {
+    List<Rental> result = [];
+    for (final rental in _rentals) {
+      if (rental.isActive) {
+        result.add(rental);
+      }
+    }
+    return result;
+  }
+
+  List<Rental> get completedRentals {
+    List<Rental> result = [];
+    for (final rental in _rentals) {
+      if (rental.isReturned) {
+        result.add(rental);
+      }
+    }
+    return result;
+  }
 
   Rental createRental(
     Customer customer,
@@ -29,6 +45,7 @@ class RentalService {
     if (endDate.isBefore(startDate)) {
       throw ArgumentError('End date cannot be before start date');
     }
+
     final rental = Rental(
       id: 'R${_rentals.length + 1}',
       customer: customer,

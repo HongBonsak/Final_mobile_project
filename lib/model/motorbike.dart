@@ -1,6 +1,11 @@
 enum MotorbikeStatus { available, rented }
 
 class Motorbike {
+  final String id;
+  final String plateNumber;
+  final double dailyPrice;
+  MotorbikeStatus status;
+
   Motorbike({
     required this.id,
     required this.plateNumber,
@@ -8,10 +13,8 @@ class Motorbike {
     this.status = MotorbikeStatus.available,
   });
 
-  final String id;
-  final String plateNumber;
-  final double dailyPrice;
-  MotorbikeStatus status;
-
-  bool get isAvailable => status == MotorbikeStatus.available;
+  // Returns true if the motorbike is not rented right now.
+  bool get isAvailable {
+    return status == MotorbikeStatus.available;
+  }
 }

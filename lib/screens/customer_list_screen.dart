@@ -13,13 +13,13 @@ class CustomerListScreen extends StatefulWidget {
 }
 
 class _CustomerListScreenState extends State<CustomerListScreen> {
-  final services = AppServices.instance;
+  final AppServices services = AppServices.instance;
 
   Future<void> _openForm() async {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (context) => const CustomerFormScreen()),
     );
-    if (mounted) setState(() {});
+    setState(() {});
   }
 
   @override
@@ -39,7 +39,10 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
                   color: AppColors.surface,
                   child: ListTile(
                     leading: const Icon(Icons.person, color: AppColors.primary),
-                    title: Text(customer.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    title: Text(
+                      customer.name,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
                     subtitle: Text(customer.phone),
                   ),
                 );

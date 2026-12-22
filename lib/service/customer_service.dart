@@ -3,14 +3,18 @@ import '../model/customer.dart';
 class CustomerService {
   final List<Customer> _customers = [];
 
-  List<Customer> get all => List.unmodifiable(_customers);
+  List<Customer> get all {
+    return List.unmodifiable(_customers);
+  }
 
   Customer add({required String name, required String phone}) {
-    final cleanName = name.trim();
-    final cleanPhone = phone.trim();
+    String cleanName = name.trim();
+    String cleanPhone = phone.trim();
+
     if (cleanName.isEmpty || cleanPhone.isEmpty) {
       throw ArgumentError('Name and phone are required');
     }
+
     final customer = Customer(
       id: 'C${_customers.length + 1}',
       name: cleanName,

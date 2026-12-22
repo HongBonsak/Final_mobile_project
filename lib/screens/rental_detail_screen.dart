@@ -5,18 +5,21 @@ import '../main.dart';
 import 'common.dart';
 
 class RentalDetailScreen extends StatefulWidget {
-  const RentalDetailScreen({super.key, required this.rental});
   final Rental rental;
+
+  const RentalDetailScreen({super.key, required this.rental});
 
   @override
   State<RentalDetailScreen> createState() => _RentalDetailScreenState();
 }
 
 class _RentalDetailScreenState extends State<RentalDetailScreen> {
-  final services = AppServices.instance;
+  final AppServices services = AppServices.instance;
 
   void _markPaid() {
-    setState(() => services.rentals.markPaid(widget.rental));
+    setState(() {
+      services.rentals.markPaid(widget.rental);
+    });
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Marked as paid')),
     );
@@ -24,7 +27,9 @@ class _RentalDetailScreenState extends State<RentalDetailScreen> {
 
   void _returnBike() {
     try {
-      setState(() => services.rentals.returnMotorbike(widget.rental));
+      setState(() {
+        services.rentals.returnMotorbike(widget.rental);
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Motorbike returned')),
       );
@@ -51,13 +56,21 @@ class _RentalDetailScreenState extends State<RentalDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Customer: ${rental.customer.name}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  Text(
+                    'Customer: ${rental.customer.name}',
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 6),
                   Text('Phone: ${rental.customer.phone}'),
                   Text('Motorbike: ${rental.motorbike.plateNumber}'),
-                  Text('Dates: ${formatDate(rental.startDate)} - ${formatDate(rental.endDate)} (${rental.rentalDays} days)'),
+                  Text(
+                    'Dates: ${formatDate(rental.startDate)} - ${formatDate(rental.endDate)} (${rental.rentalDays} days)',
+                  ),
                   const Divider(height: 24),
-                  Text('Total Fee: ${formatMoney(rental.totalFee)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  Text(
+                    'Total Fee: ${formatMoney(rental.totalFee)}',
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 6),
                   Text('Payment: ${rental.isPaid ? 'Paid' : 'Unpaid'}'),
                   Text('Status: ${rental.isReturned ? 'Returned' : 'Active'}'),

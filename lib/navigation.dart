@@ -4,19 +4,22 @@ import 'screens/home_screen.dart';
 import 'screens/motorbike_list_screen.dart';
 import 'screens/rental_list_screen.dart';
 
-/// Bottom navigation: 0 Home, 1 Bikes, 2 Customers, 3 Rentals.
+// Switches the screen when the user taps a bottom bar tab.
+// 0 = Home, 1 = Bikes, 2 = Customers, 3 = Rentals
 void goToTab(BuildContext context, int index) {
-  final Widget screen = switch (index) {
-    0 => const HomeScreen(),
-    1 => const MotorbikeListScreen(),
-    2 => const CustomerListScreen(),
-    _ => const RentalListScreen(),
-  };
+  Widget screen;
+  if (index == 0) {
+    screen = const HomeScreen();
+  } else if (index == 1) {
+    screen = const MotorbikeListScreen();
+  } else if (index == 2) {
+    screen = const CustomerListScreen();
+  } else {
+    screen = const RentalListScreen();
+  }
+
+  // pushReplacement changes the page without stacking old tabs behind it.
   Navigator.of(context).pushReplacement(
-    PageRouteBuilder<void>(
-      pageBuilder: (context, animation, secondaryAnimation) => screen,
-      transitionDuration: Duration.zero,
-      reverseTransitionDuration: Duration.zero,
-    ),
+    MaterialPageRoute(builder: (context) => screen),
   );
 }

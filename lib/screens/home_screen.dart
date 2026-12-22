@@ -15,44 +15,47 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final services = AppServices.instance;
+  final AppServices services = AppServices.instance;
 
   Future<void> _openNewRental() async {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (context) => const RentalFormScreen()),
     );
-    if (mounted) setState(() {});
+    setState(() {});
   }
 
   Future<void> _openRental(Rental rental) async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => RentalDetailScreen(rental: rental)),
+      MaterialPageRoute(
+        builder: (context) => RentalDetailScreen(rental: rental),
+      ),
     );
-    if (mounted) setState(() {});
+    setState(() {});
   }
 
-  Widget _statCard(String label, int value, {bool dark = false}) {
+  Widget _buildStatCard(String label, int value, bool isDark) {
+    Color bgColor = isDark ? AppColors.primary : AppColors.surface;
+    Color labelColor = isDark ? Colors.white70 : AppColors.text;
+    Color valueColor = isDark ? Colors.white : AppColors.text;
+
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: dark ? AppColors.primary : AppColors.surface,
+          color: bgColor,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              label,
-              style: TextStyle(color: dark ? Colors.white70 : AppColors.text),
-            ),
+            Text(label, style: TextStyle(color: labelColor)),
             const SizedBox(height: 4),
             Text(
               '$value',
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: dark ? Colors.white : AppColors.text,
+                color: valueColor,
               ),
             ),
           ],
@@ -72,9 +75,17 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Row(
             children: [
-              _statCard('Available Bikes', services.motorbikes.available.length, dark: true),
+              _buildStatCard(
+                'Available Bikes',
+                services.motorbikes.available.length,
+                true,
+              ),
               const SizedBox(width: 10),
-              _statCard('Rented Bikes', services.motorbikes.rented.length),
+              _buildStatCard(
+                'Rented Bikes',
+                services.motorbikes.rented.length,
+                false,
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -95,8 +106,13 @@ class _HomeScreenState extends State<HomeScreen> {
               color: AppColors.surface,
               child: ListTile(
                 leading: const Icon(Icons.receipt_long, color: AppColors.primary),
-                title: Text(rental.customer.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text('${rental.motorbike.plateNumber} | ${formatMoney(rental.totalFee)}'),
+                title: Text(
+                  rental.customer.name,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: Text(
+                  '${rental.motorbike.plateNumber} | ${formatMoney(rental.totalFee)}',
+                ),
                 trailing: StatusBadge(
                   label: rental.isPaid ? 'Paid' : 'Unpaid',
                   color: rental.isPaid ? AppColors.primary : AppColors.accent,

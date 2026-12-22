@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import '../main.dart';
 
+// Yellow "+" button at the bottom-right corner.
 class AddFab extends StatelessWidget {
-  const AddFab({super.key, required this.onPressed});
   final VoidCallback onPressed;
+
+  const AddFab({super.key, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -16,15 +18,16 @@ class AddFab extends StatelessWidget {
   }
 }
 
+// Bottom navigation bar shared across the 4 main screens.
 class AppBottomNavigation extends StatelessWidget {
+  final int currentIndex;
+  final ValueChanged<int> onTabSelected;
+
   const AppBottomNavigation({
     super.key,
     required this.currentIndex,
     required this.onTabSelected,
   });
-
-  final int currentIndex;
-  final ValueChanged<int> onTabSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +48,12 @@ class AppBottomNavigation extends StatelessWidget {
   }
 }
 
+// Full-width button used in forms and the detail screen.
 class AppButton extends StatelessWidget {
+  final String label;
+  final VoidCallback? onPressed;
+  final bool isOutlined;
+
   const AppButton({
     super.key,
     required this.label,
@@ -53,47 +61,50 @@ class AppButton extends StatelessWidget {
     this.isOutlined = false,
   });
 
-  final String label;
-  final VoidCallback? onPressed;
-  final bool isOutlined;
-
   @override
   Widget build(BuildContext context) {
+    if (isOutlined) {
+      return SizedBox(
+        width: double.infinity,
+        height: 48,
+        child: OutlinedButton(
+          onPressed: onPressed,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.primary,
+            side: const BorderSide(color: AppColors.primary),
+          ),
+          child: Text(label),
+        ),
+      );
+    }
+
     return SizedBox(
       width: double.infinity,
       height: 48,
-      child: isOutlined
-          ? OutlinedButton(
-              onPressed: onPressed,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: const BorderSide(color: AppColors.primary),
-              ),
-              child: Text(label),
-            )
-          : ElevatedButton(
-              onPressed: onPressed,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-              ),
-              child: Text(label),
-            ),
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+        ),
+        child: Text(label),
+      ),
     );
   }
 }
 
+// Small colored badge like "Paid", "Unpaid", "Available", "Rented".
 class StatusBadge extends StatelessWidget {
+  final String label;
+  final Color color;
+  final Color textColor;
+
   const StatusBadge({
     super.key,
     required this.label,
     required this.color,
     this.textColor = AppColors.text,
   });
-
-  final String label;
-  final Color color;
-  final Color textColor;
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +116,11 @@ class StatusBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: textColor),
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          color: textColor,
+        ),
       ),
     );
   }

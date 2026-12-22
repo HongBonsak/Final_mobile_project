@@ -4,6 +4,14 @@ import 'motorbike.dart';
 enum RentalStatus { active, returned }
 
 class Rental {
+  final String id;
+  final Customer customer;
+  final Motorbike motorbike;
+  final DateTime startDate;
+  final DateTime endDate;
+  RentalStatus status;
+  bool isPaid;
+
   Rental({
     required this.id,
     required this.customer,
@@ -14,21 +22,25 @@ class Rental {
     this.isPaid = false,
   });
 
-  final String id;
-  final Customer customer;
-  final Motorbike motorbike;
-  final DateTime startDate;
-  final DateTime endDate;
-  RentalStatus status;
-  bool isPaid;
-
-  bool get isActive => status == RentalStatus.active;
-  bool get isReturned => status == RentalStatus.returned;
-
-  int get rentalDays {
-    final days = endDate.difference(startDate).inDays;
-    return days < 1 ? 1 : days;
+  bool get isActive {
+    return status == RentalStatus.active;
   }
 
-  double get totalFee => rentalDays * motorbike.dailyPrice;
+  bool get isReturned {
+    return status == RentalStatus.returned;
+  }
+
+  // Count how many days the customer rents the bike (minimum 1 day).
+  int get rentalDays {
+    int days = endDate.difference(startDate).inDays;
+    if (days < 1) {
+      return 1;
+    }
+    return days;
+  }
+
+  // Total fee = days x daily price.
+  double get totalFee {
+    return rentalDays * motorbike.dailyPrice;
+  }
 }

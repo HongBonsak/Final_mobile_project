@@ -13,13 +13,13 @@ class MotorbikeListScreen extends StatefulWidget {
 }
 
 class _MotorbikeListScreenState extends State<MotorbikeListScreen> {
-  final services = AppServices.instance;
+  final AppServices services = AppServices.instance;
 
   Future<void> _openForm() async {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (context) => const MotorbikeFormScreen()),
     );
-    if (mounted) setState(() {});
+    setState(() {});
   }
 
   @override
@@ -39,7 +39,10 @@ class _MotorbikeListScreenState extends State<MotorbikeListScreen> {
                   color: AppColors.surface,
                   child: ListTile(
                     leading: const Icon(Icons.two_wheeler, color: AppColors.primary),
-                    title: Text(bike.plateNumber, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    title: Text(
+                      bike.plateNumber,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
                     subtitle: Text('\$${bike.dailyPrice.toStringAsFixed(2)} / day'),
                     trailing: StatusBadge(
                       label: bike.isAvailable ? 'Available' : 'Rented',
