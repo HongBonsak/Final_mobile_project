@@ -13,6 +13,7 @@ class AddFab extends StatelessWidget {
       onPressed: onPressed,
       backgroundColor: AppColors.accent,
       foregroundColor: AppColors.text,
+      shape: const CircleBorder(), // <-- makes it a circle
       child: const Icon(Icons.add),
     );
   }
@@ -42,7 +43,6 @@ class AppBottomNavigation extends StatelessWidget {
         BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
         BottomNavigationBarItem(icon: Icon(Icons.two_wheeler), label: 'Bikes'),
         BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Customers'),
-        BottomNavigationBarItem(icon: Icon(Icons.receipt_long), label: 'Rentals'),
       ],
     );
   }
