@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:moto_rent/moto_rent.dart';
 import '../app_services.dart';
+import '../model/customer.dart';
+import '../model/helpers.dart';
+import '../model/motorbike.dart';
 import 'common.dart';
 
 class RentalFormScreen extends StatefulWidget {

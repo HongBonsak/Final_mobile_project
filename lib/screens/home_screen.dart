@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:moto_rent/moto_rent.dart';
 import '../app_services.dart';
 import '../main.dart';
+import '../model/helpers.dart';
+import '../model/rental.dart';
 import '../navigation.dart';
 import 'common.dart';
 import 'rental_form_screen.dart';

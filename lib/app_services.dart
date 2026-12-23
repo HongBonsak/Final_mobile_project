@@ -1,4 +1,6 @@
-import 'package:moto_rent/moto_rent.dart';
+import 'service/customer_service.dart';
+import 'service/motorbike_service.dart';
+import 'service/rental_service.dart';
 
 // Holds all 3 services in one place so every screen shares the same data.
 class AppServices {
