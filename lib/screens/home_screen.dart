@@ -4,7 +4,6 @@ import '../app_services.dart';
 import '../main.dart';
 import '../navigation.dart';
 import 'common.dart';
-import 'rental_detail_screen.dart';
 import 'rental_form_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -24,13 +23,13 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {});
   }
 
-  Future<void> _openRental(Rental rental) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => RentalDetailScreen(rental: rental),
-      ),
+  void _returnBike(Rental rental) {
+    setState(() {
+      services.rentals.returnMotorbike(rental);
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Bike returned & paid')),
     );
-    setState(() {});
   }
 
   Widget _buildStatCard(String label, int value, bool isDark) {
@@ -111,14 +110,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
-                  '${rental.motorbike.plateNumber} | ${formatMoney(rental.totalFee)}',
+                  '${rental.motorbike.plateNumber} | ${formatDate(rental.startDate)} - ${formatDate(rental.endDate)} | ${formatMoney(rental.totalFee)}',
                 ),
-                trailing: StatusBadge(
-                  label: rental.isPaid ? 'Paid' : 'Unpaid',
-                  color: rental.isPaid ? AppColors.primary : AppColors.accent,
-                  textColor: rental.isPaid ? Colors.white : AppColors.text,
+                trailing: ElevatedButton(
+                  onPressed: () => _returnBike(rental),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.accent,
+                    foregroundColor: AppColors.text,
+                  ),
+                  child: const Text('Return'),
                 ),
-                onTap: () => _openRental(rental),
               ),
             ),
         ],

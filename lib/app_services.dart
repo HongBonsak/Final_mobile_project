@@ -1,7 +1,6 @@
 import 'package:moto_rent/moto_rent.dart';
 
-// This class holds our 3 services in one place.
-// Every screen uses AppServices.instance to share the same data.
+// Holds all 3 services in one place so every screen shares the same data.
 class AppServices {
   AppServices._();
   static final AppServices instance = AppServices._();
@@ -10,8 +9,7 @@ class AppServices {
   final MotorbikeService motorbikes = MotorbikeService();
   late final RentalService rentals = RentalService(motorbikes: motorbikes);
 
-  // Add sample data when the app first opens.
-  // Add sample data when the app first opens.
+  // Sample data: 1 available bike, 1 rented bike.
   void loadDemoData() {
     if (customers.all.isNotEmpty || motorbikes.all.isNotEmpty) {
       return;

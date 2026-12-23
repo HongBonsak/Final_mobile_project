@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../main.dart';
 
-// Yellow "+" button at the bottom-right corner.
+// Yellow circle "+" button at the bottom-right corner.
 class AddFab extends StatelessWidget {
   final VoidCallback onPressed;
 
@@ -13,13 +13,13 @@ class AddFab extends StatelessWidget {
       onPressed: onPressed,
       backgroundColor: AppColors.accent,
       foregroundColor: AppColors.text,
-      shape: const CircleBorder(), // <-- makes it a circle
+      shape: const CircleBorder(),
       child: const Icon(Icons.add),
     );
   }
 }
 
-// Bottom navigation bar shared across the 4 main screens.
+// 3-tab bottom bar: Home, Bikes, Customers.
 class AppBottomNavigation extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTabSelected;
@@ -48,36 +48,18 @@ class AppBottomNavigation extends StatelessWidget {
   }
 }
 
-// Full-width button used in forms and the detail screen.
 class AppButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
-  final bool isOutlined;
 
   const AppButton({
     super.key,
     required this.label,
     required this.onPressed,
-    this.isOutlined = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (isOutlined) {
-      return SizedBox(
-        width: double.infinity,
-        height: 48,
-        child: OutlinedButton(
-          onPressed: onPressed,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.primary,
-            side: const BorderSide(color: AppColors.primary),
-          ),
-          child: Text(label),
-        ),
-      );
-    }
-
     return SizedBox(
       width: double.infinity,
       height: 48,
@@ -93,7 +75,6 @@ class AppButton extends StatelessWidget {
   }
 }
 
-// Small colored badge like "Paid", "Unpaid", "Available", "Rented".
 class StatusBadge extends StatelessWidget {
   final String label;
   final Color color;

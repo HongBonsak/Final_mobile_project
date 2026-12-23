@@ -3,7 +3,6 @@ import '../app_services.dart';
 import '../main.dart';
 import '../navigation.dart';
 import 'common.dart';
-import 'customer_form_screen.dart';
 
 class CustomerListScreen extends StatefulWidget {
   const CustomerListScreen({super.key});
@@ -15,11 +14,53 @@ class CustomerListScreen extends StatefulWidget {
 class _CustomerListScreenState extends State<CustomerListScreen> {
   final AppServices services = AppServices.instance;
 
-  Future<void> _openForm() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => const CustomerFormScreen()),
+  void _showAddCustomerDialog() {
+    final nameController = TextEditingController();
+    final phoneController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Add Customer'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameController,
+                decoration: const InputDecoration(labelText: 'Name'),
+              ),
+              TextField(
+                controller: phoneController,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(labelText: 'Phone'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                if (nameController.text.trim().isNotEmpty &&
+                    phoneController.text.trim().isNotEmpty) {
+                  setState(() {
+                    services.customers.add(
+                      name: nameController.text,
+                      phone: phoneController.text,
+                    );
+                  });
+                  Navigator.of(context).pop();
+                }
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
     );
-    setState(() {});
   }
 
   @override
@@ -48,7 +89,7 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
                 );
               },
             ),
-      floatingActionButton: AddFab(onPressed: _openForm),
+      floatingActionButton: AddFab(onPressed: _showAddCustomerDialog),
       bottomNavigationBar: AppBottomNavigation(
         currentIndex: 2,
         onTabSelected: (index) => goToTab(context, index),

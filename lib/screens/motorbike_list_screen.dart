@@ -3,7 +3,6 @@ import '../app_services.dart';
 import '../main.dart';
 import '../navigation.dart';
 import 'common.dart';
-import 'motorbike_form_screen.dart';
 
 class MotorbikeListScreen extends StatefulWidget {
   const MotorbikeListScreen({super.key});
@@ -15,11 +14,53 @@ class MotorbikeListScreen extends StatefulWidget {
 class _MotorbikeListScreenState extends State<MotorbikeListScreen> {
   final AppServices services = AppServices.instance;
 
-  Future<void> _openForm() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => const MotorbikeFormScreen()),
+  void _showAddBikeDialog() {
+    final plateController = TextEditingController();
+    final priceController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Add Motorbike'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: plateController,
+                decoration: const InputDecoration(labelText: 'Plate (e.g. 3C-9012)'),
+              ),
+              TextField(
+                controller: priceController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Daily Price (\$)'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                double? price = double.tryParse(priceController.text.trim());
+                if (plateController.text.trim().isNotEmpty && price != null && price > 0) {
+                  setState(() {
+                    services.motorbikes.add(
+                      plateNumber: plateController.text,
+                      dailyPrice: price,
+                    );
+                  });
+                  Navigator.of(context).pop();
+                }
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
     );
-    setState(() {});
   }
 
   @override
@@ -53,7 +94,7 @@ class _MotorbikeListScreenState extends State<MotorbikeListScreen> {
                 );
               },
             ),
-      floatingActionButton: AddFab(onPressed: _openForm),
+      floatingActionButton: AddFab(onPressed: _showAddBikeDialog),
       bottomNavigationBar: AppBottomNavigation(
         currentIndex: 1,
         onTabSelected: (index) => goToTab(context, index),

@@ -35,11 +35,10 @@ class MotoRentApp extends StatelessWidget {
   }
 }
 
-// App colors kept in one place so they are easy to change.
 class AppColors {
   static const Color primary = Color(0xFF1B3A6B);    // dark blue
   static const Color background = Color(0xFF9CC3F5); // light blue
-  static const Color surface = Color(0xFFEAF2FF);    // very light blue (cards)
+  static const Color surface = Color(0xFFEAF2FF);    // card color
   static const Color accent = Color(0xFFFFC145);     // yellow/amber
   static const Color text = Color(0xFF1B3A6B);       // dark blue text
 }

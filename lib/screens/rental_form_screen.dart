@@ -26,7 +26,7 @@ class _RentalFormScreenState extends State<RentalFormScreen> {
     return diff;
   }
 
-  // Opens a simple text-input date popup (no big calendar grid).
+  // Opens the text-only date input popup.
   Future<void> _pickDate(bool isStart) async {
     final picked = await showDatePicker(
       context: context,

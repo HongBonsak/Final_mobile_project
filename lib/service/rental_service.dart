@@ -16,17 +16,7 @@ class RentalService {
   List<Rental> get activeRentals {
     List<Rental> result = [];
     for (final rental in _rentals) {
-      if (rental.isActive) {
-        result.add(rental);
-      }
-    }
-    return result;
-  }
-
-  List<Rental> get completedRentals {
-    List<Rental> result = [];
-    for (final rental in _rentals) {
-      if (rental.isReturned) {
+      if (!rental.isReturned) {
         result.add(rental);
       }
     }
@@ -58,15 +48,8 @@ class RentalService {
     return rental;
   }
 
-  void markPaid(Rental rental) {
-    rental.isPaid = true;
-  }
-
   void returnMotorbike(Rental rental) {
-    if (!rental.isPaid) {
-      throw StateError('Please mark as paid before returning');
-    }
-    rental.status = RentalStatus.returned;
+    rental.isReturned = true;
     rental.motorbike.status = MotorbikeStatus.available;
   }
 }

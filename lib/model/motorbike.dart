@@ -13,7 +13,6 @@ class Motorbike {
     this.status = MotorbikeStatus.available,
   });
 
-  // Returns true if the motorbike is not rented right now.
   bool get isAvailable {
     return status == MotorbikeStatus.available;
   }
