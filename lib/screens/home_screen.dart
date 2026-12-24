@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../main.dart';
-import '../model/helpers.dart';
 import '../model/rental.dart';
 import 'customer_list_screen.dart';
 import 'motorbike_list_screen.dart';

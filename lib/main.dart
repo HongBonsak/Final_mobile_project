@@ -48,6 +48,16 @@ class MotoRentApp extends StatelessWidget {
   }
 }
 
+// Turns a DateTime into simple text like "24/12/2026".
+String formatDate(DateTime date) {
+  return '${date.day}/${date.month}/${date.year}';
+}
+
+// Turns a number into money text like "$8.00".
+String formatMoney(double amount) {
+  return '\$${amount.toStringAsFixed(2)}';
+}
+
 // App color palette used by all screens.
 class AppColors {
   static const Color primary = Color(0xFF1B3A6B);    // dark blue
