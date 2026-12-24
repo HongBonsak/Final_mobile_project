@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import '../app_services.dart';
 import '../main.dart';
 import '../model/helpers.dart';
 import '../model/rental.dart';
-import '../navigation.dart';
-import 'common.dart';
+import 'customer_list_screen.dart';
+import 'motorbike_list_screen.dart';
 import 'rental_form_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -15,9 +14,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // Connect to shared app data.
-  final AppServices services = AppServices.instance;
-
   // Opens New Rental page, waits until it closes, then refreshes counts/list.
   Future<void> openNewRental() async {
     await Navigator.of(context).push(
@@ -29,13 +25,26 @@ class _HomeScreenState extends State<HomeScreen> {
   // Returns a bike and refreshes the screen.
   void returnBike(Rental rental) {
     setState(() {
-      services.rentals.returnMotorbike(rental);
+      rentalService.returnMotorbike(rental);
     });
+  }
+
+  // Switches between the 3 bottom tabs: 0 = Home, 1 = Bikes, 2 = Customers.
+  void goToTab(int index) {
+    if (index == 1) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => const MotorbikeListScreen()),
+      );
+    } else if (index == 2) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => const CustomerListScreen()),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final active = services.rentals.activeRentals;
+    final active = rentalService.activeRentals;
 
     return Scaffold(
       appBar: AppBar(title: const Text('MotoRent')),
@@ -54,7 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         const Text('Available', style: TextStyle(color: Colors.white70)),
                         Text(
-                          '${services.motorbikes.available.length}',
+                          '${motorbikeService.available.length}',
                           style: const TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
@@ -76,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         const Text('Rented'),
                         Text(
-                          '${services.motorbikes.rented.length}',
+                          '${motorbikeService.rented.length}',
                           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                         ),
                       ],
@@ -89,7 +98,18 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 16),
 
           // 2. Button to create a new rental.
-          AppButton(label: '+ New Rental', onPressed: openNewRental),
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: ElevatedButton(
+              onPressed: openNewRental,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('+ New Rental'),
+            ),
+          ),
           const SizedBox(height: 20),
 
           // 3. List of active rentals.
@@ -127,11 +147,18 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       // Bottom tab bar (tab 0 = Home).
-      bottomNavigationBar: AppBottomNavigation(
+      bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        backgroundColor: AppColors.primary,
         currentIndex: 0,
-        onTabSelected: (index) {
-          goToTab(context, index);
-        },
+        selectedItemColor: AppColors.accent,
+        unselectedItemColor: AppColors.surface,
+        onTap: goToTab,
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.two_wheeler), label: 'Bikes'),
+          BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Customers'),
+        ],
       ),
     );
   }

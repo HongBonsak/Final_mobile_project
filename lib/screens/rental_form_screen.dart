@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import '../app_services.dart';
+import '../main.dart';
 import '../model/customer.dart';
 import '../model/helpers.dart';
 import '../model/motorbike.dart';
-import 'common.dart';
 
 class RentalFormScreen extends StatefulWidget {
   const RentalFormScreen({super.key});
@@ -13,9 +12,6 @@ class RentalFormScreen extends StatefulWidget {
 }
 
 class _RentalFormScreenState extends State<RentalFormScreen> {
-  // Connect to shared app data.
-  final AppServices services = AppServices.instance;
-
   Customer? selectedCustomer;
   Motorbike? selectedBike;
   DateTime startDate = DateTime.now();
@@ -71,7 +67,7 @@ class _RentalFormScreenState extends State<RentalFormScreen> {
       return;
     }
 
-    services.rentals.createRental(
+    rentalService.createRental(
       selectedCustomer!,
       selectedBike!,
       startDate,
@@ -82,8 +78,8 @@ class _RentalFormScreenState extends State<RentalFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    List<Customer> customers = services.customers.customers;
-    List<Motorbike> availableBikes = services.motorbikes.available;
+    List<Customer> customers = customerService.customers;
+    List<Motorbike> availableBikes = motorbikeService.available;
 
     // Build customer dropdown options using a simple for loop.
     List<DropdownMenuItem<Customer>> customerItems = [];
@@ -193,9 +189,17 @@ class _RentalFormScreenState extends State<RentalFormScreen> {
           const SizedBox(height: 20),
 
           // 6. Save button
-          AppButton(
-            label: 'Create Rental',
-            onPressed: createRental,
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: ElevatedButton(
+              onPressed: createRental,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Create Rental'),
+            ),
           ),
         ],
       ),

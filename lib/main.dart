@@ -1,10 +1,23 @@
 import 'package:flutter/material.dart';
-import 'app_services.dart';
+import 'service/customer_service.dart';
+import 'service/motorbike_service.dart';
+import 'service/rental_service.dart';
 import 'screens/home_screen.dart';
+
+// Shared data objects so every screen uses the exact same lists.
+final CustomerService customerService = CustomerService();
+final MotorbikeService motorbikeService = MotorbikeService();
+final RentalService rentalService = RentalService();
 
 // App starting point: loads sample data and opens HomeScreen.
 void main() {
-  AppServices.instance.loadDemoData();
+  final sokha = customerService.add('Sokha', '012345678');
+  final bike1 = motorbikeService.add('1A-1234', 8.0);
+  motorbikeService.add('2B-5678', 10.0);
+
+  final today = DateTime.now();
+  rentalService.createRental(sokha, bike1, today, today.add(const Duration(days: 3)));
+
   runApp(const MotoRentApp());
 }
 

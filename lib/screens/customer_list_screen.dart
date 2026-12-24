@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import '../app_services.dart';
 import '../main.dart';
-import '../navigation.dart';
-import 'common.dart';
+import 'home_screen.dart';
+import 'motorbike_list_screen.dart';
 
 class CustomerListScreen extends StatefulWidget {
   const CustomerListScreen({super.key});
@@ -12,9 +11,6 @@ class CustomerListScreen extends StatefulWidget {
 }
 
 class _CustomerListScreenState extends State<CustomerListScreen> {
-  // Connect to shared app data.
-  final AppServices services = AppServices.instance;
-
   // Opens popup to add a new customer.
   void showAddCustomerDialog() {
     final nameController = TextEditingController();
@@ -52,7 +48,7 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
                 if (nameController.text.trim().isNotEmpty &&
                     phoneController.text.trim().isNotEmpty) {
                   setState(() {
-                    services.customers.add(nameController.text, phoneController.text);
+                    customerService.add(nameController.text, phoneController.text);
                   });
                   Navigator.of(context).pop();
                 }
@@ -65,9 +61,22 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
     );
   }
 
+  // Switches between the 3 bottom tabs: 0 = Home, 1 = Bikes, 2 = Customers.
+  void goToTab(int index) {
+    if (index == 0) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => const HomeScreen()),
+      );
+    } else if (index == 1) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => const MotorbikeListScreen()),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final customers = services.customers.customers;
+    final customers = customerService.customers;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Customers')),
@@ -91,13 +100,26 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
         ],
       ),
       // Yellow circle "+" button.
-      floatingActionButton: AddFab(onPressed: showAddCustomerDialog),
+      floatingActionButton: FloatingActionButton(
+        onPressed: showAddCustomerDialog,
+        backgroundColor: AppColors.accent,
+        foregroundColor: AppColors.text,
+        shape: const CircleBorder(),
+        child: const Icon(Icons.add),
+      ),
       // Bottom tab bar (tab 2 = Customers).
-      bottomNavigationBar: AppBottomNavigation(
+      bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        backgroundColor: AppColors.primary,
         currentIndex: 2,
-        onTabSelected: (index) {
-          goToTab(context, index);
-        },
+        selectedItemColor: AppColors.accent,
+        unselectedItemColor: AppColors.surface,
+        onTap: goToTab,
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.two_wheeler), label: 'Bikes'),
+          BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Customers'),
+        ],
       ),
     );
   }
