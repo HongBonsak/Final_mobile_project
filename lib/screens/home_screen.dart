@@ -13,7 +13,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // Opens New Rental page, waits until it closes, then refreshes counts/list.
+  // Opens New Rental page, waits until it closes, then refreshes the list.
   Future<void> openNewRental() async {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (context) => const RentalFormScreen()),
@@ -50,68 +50,6 @@ class _HomeScreenState extends State<HomeScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // 1. Two count cards: Available and Rented.
-          Row(
-            children: [
-              Expanded(
-                child: Card(
-                  color: AppColors.primary,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      children: [
-                        const Text('Available', style: TextStyle(color: Colors.white70)),
-                        Text(
-                          '${motorbikeService.available.length}',
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Card(
-                  color: AppColors.surface,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      children: [
-                        const Text('Rented'),
-                        Text(
-                          '${motorbikeService.rented.length}',
-                          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // 2. Button to create a new rental.
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: ElevatedButton(
-              onPressed: openNewRental,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-              ),
-              child: const Text('+ New Rental'),
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          // 3. List of active rentals.
           const Text(
             'Active Rentals',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -144,6 +82,14 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
         ],
+      ),
+      // Yellow circle "+" button.
+      floatingActionButton: FloatingActionButton(
+        onPressed: openNewRental,
+        backgroundColor: AppColors.accent,
+        foregroundColor: AppColors.text,
+        shape: const CircleBorder(),
+        child: const Icon(Icons.add),
       ),
       // Bottom tab bar (tab 0 = Home).
       bottomNavigationBar: BottomNavigationBar(
