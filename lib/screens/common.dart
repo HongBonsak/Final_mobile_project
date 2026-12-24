@@ -48,6 +48,7 @@ class AppBottomNavigation extends StatelessWidget {
   }
 }
 
+// Full-width dark blue button used for main actions.
 class AppButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -75,6 +76,7 @@ class AppButton extends StatelessWidget {
   }
 }
 
+// Small rounded label, such as "Available" or "Rented".
 class StatusBadge extends StatelessWidget {
   final String label;
   final Color color;
