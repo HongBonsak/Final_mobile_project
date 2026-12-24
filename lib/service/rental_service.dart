@@ -3,16 +3,19 @@ import '../model/motorbike.dart';
 import '../model/rental.dart';
 import 'motorbike_service.dart';
 
+// Creates and returns rentals.
 class RentalService {
   final MotorbikeService motorbikes;
   final List<Rental> _rentals = [];
 
   RentalService({required this.motorbikes});
 
+  // Read-only list of all rentals.
   List<Rental> get all {
     return List.unmodifiable(_rentals);
   }
 
+  // Rentals that are not returned yet.
   List<Rental> get activeRentals {
     List<Rental> result = [];
     for (final rental in _rentals) {
@@ -23,6 +26,7 @@ class RentalService {
     return result;
   }
 
+  // Create a rental and mark the bike as rented.
   Rental createRental(
     Customer customer,
     Motorbike bike,
@@ -48,6 +52,7 @@ class RentalService {
     return rental;
   }
 
+  // Close the rental and make the bike available again.
   void returnMotorbike(Rental rental) {
     rental.isReturned = true;
     rental.motorbike.status = MotorbikeStatus.available;

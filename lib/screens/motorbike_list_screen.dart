@@ -4,6 +4,7 @@ import '../main.dart';
 import '../navigation.dart';
 import 'common.dart';
 
+// Bikes tab: list of all motorbikes.
 class MotorbikeListScreen extends StatefulWidget {
   const MotorbikeListScreen({super.key});
 
@@ -14,6 +15,7 @@ class MotorbikeListScreen extends StatefulWidget {
 class _MotorbikeListScreenState extends State<MotorbikeListScreen> {
   final AppServices services = AppServices.instance;
 
+  // Popup form to add a new bike.
   void _showAddBikeDialog() {
     final plateController = TextEditingController();
     final priceController = TextEditingController();
@@ -44,6 +46,7 @@ class _MotorbikeListScreenState extends State<MotorbikeListScreen> {
             ),
             ElevatedButton(
               onPressed: () {
+                // Save only if plate is filled and price is above 0.
                 double? price = double.tryParse(priceController.text.trim());
                 if (plateController.text.trim().isNotEmpty && price != null && price > 0) {
                   setState(() {
@@ -63,6 +66,7 @@ class _MotorbikeListScreenState extends State<MotorbikeListScreen> {
     );
   }
 
+  // Build the bike list.
   @override
   Widget build(BuildContext context) {
     final bikes = services.motorbikes.all;

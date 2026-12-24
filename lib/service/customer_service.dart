@@ -1,12 +1,15 @@
 import '../model/customer.dart';
 
+// Stores and manages customers.
 class CustomerService {
   final List<Customer> _customers = [];
 
+  // Read-only list of all customers.
   List<Customer> get all {
     return List.unmodifiable(_customers);
   }
 
+  // Check the input, then add a new customer.
   Customer add({required String name, required String phone}) {
     String cleanName = name.trim();
     String cleanPhone = phone.trim();

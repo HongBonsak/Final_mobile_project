@@ -4,6 +4,7 @@ import '../main.dart';
 import '../navigation.dart';
 import 'common.dart';
 
+// Customers tab: list of all customers.
 class CustomerListScreen extends StatefulWidget {
   const CustomerListScreen({super.key});
 
@@ -14,6 +15,7 @@ class CustomerListScreen extends StatefulWidget {
 class _CustomerListScreenState extends State<CustomerListScreen> {
   final AppServices services = AppServices.instance;
 
+  // Popup form to add a new customer.
   void _showAddCustomerDialog() {
     final nameController = TextEditingController();
     final phoneController = TextEditingController();
@@ -44,6 +46,7 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
             ),
             ElevatedButton(
               onPressed: () {
+                // Save only if name and phone are filled.
                 if (nameController.text.trim().isNotEmpty &&
                     phoneController.text.trim().isNotEmpty) {
                   setState(() {
@@ -63,6 +66,7 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
     );
   }
 
+  // Build the customer list.
   @override
   Widget build(BuildContext context) {
     final customers = services.customers.all;

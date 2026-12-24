@@ -1,5 +1,7 @@
+// A bike is either available or rented.
 enum MotorbikeStatus { available, rented }
 
+// A motorbike that can be rented.
 class Motorbike {
   final String id;
   final String plateNumber;
@@ -13,6 +15,7 @@ class Motorbike {
     this.status = MotorbikeStatus.available,
   });
 
+  // True when the bike can be rented.
   bool get isAvailable {
     return status == MotorbikeStatus.available;
   }
