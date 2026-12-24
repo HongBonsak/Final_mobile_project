@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import '../app_services.dart';
 import '../main.dart';
+import '../model/helpers.dart';
 import '../navigation.dart';
 import 'common.dart';
 
-// Bikes tab: list of all motorbikes.
 class MotorbikeListScreen extends StatefulWidget {
   const MotorbikeListScreen({super.key});
 
@@ -13,10 +13,11 @@ class MotorbikeListScreen extends StatefulWidget {
 }
 
 class _MotorbikeListScreenState extends State<MotorbikeListScreen> {
+  // Connect to shared app data.
   final AppServices services = AppServices.instance;
 
-  // Popup form to add a new bike.
-  void _showAddBikeDialog() {
+  // Opens popup to add a new motorbike.
+  void showAddBikeDialog() {
     final plateController = TextEditingController();
     final priceController = TextEditingController();
 
@@ -41,19 +42,18 @@ class _MotorbikeListScreenState extends State<MotorbikeListScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
               child: const Text('Cancel'),
             ),
             ElevatedButton(
               onPressed: () {
-                // Save only if plate is filled and price is above 0.
+                // Convert text to number and check that inputs are valid.
                 double? price = double.tryParse(priceController.text.trim());
                 if (plateController.text.trim().isNotEmpty && price != null && price > 0) {
                   setState(() {
-                    services.motorbikes.add(
-                      plateNumber: plateController.text,
-                      dailyPrice: price,
-                    );
+                    services.motorbikes.add(plateController.text, price);
                   });
                   Navigator.of(context).pop();
                 }
@@ -66,42 +66,46 @@ class _MotorbikeListScreenState extends State<MotorbikeListScreen> {
     );
   }
 
-  // Build the bike list.
   @override
   Widget build(BuildContext context) {
-    final bikes = services.motorbikes.all;
+    final bikes = services.motorbikes.motorbikes;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Motorbikes')),
-      body: bikes.isEmpty
-          ? const Center(child: Text('No motorbikes'))
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: bikes.length,
-              itemBuilder: (context, index) {
-                final bike = bikes[index];
-                return Card(
-                  color: AppColors.surface,
-                  child: ListTile(
-                    leading: const Icon(Icons.two_wheeler, color: AppColors.primary),
-                    title: Text(
-                      bike.plateNumber,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text('\$${bike.dailyPrice.toStringAsFixed(2)} / day'),
-                    trailing: StatusBadge(
-                      label: bike.isAvailable ? 'Available' : 'Rented',
-                      color: bike.isAvailable ? AppColors.primary : AppColors.accent,
-                      textColor: bike.isAvailable ? Colors.white : AppColors.text,
-                    ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (bikes.isEmpty) const Text('No motorbikes'),
+
+          // Show one card for each motorbike.
+          for (final bike in bikes)
+            Card(
+              color: AppColors.surface,
+              child: ListTile(
+                title: Text(
+                  bike.plateNumber,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: Text('${formatMoney(bike.dailyPrice)} / day'),
+                trailing: Text(
+                  bike.isAvailable ? 'Available' : 'Rented',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: bike.isAvailable ? Colors.green : Colors.orange,
                   ),
-                );
-              },
+                ),
+              ),
             ),
-      floatingActionButton: AddFab(onPressed: _showAddBikeDialog),
+        ],
+      ),
+      // Yellow circle "+" button.
+      floatingActionButton: AddFab(onPressed: showAddBikeDialog),
+      // Bottom tab bar (tab 1 = Bikes).
       bottomNavigationBar: AppBottomNavigation(
         currentIndex: 1,
-        onTabSelected: (index) => goToTab(context, index),
+        onTabSelected: (index) {
+          goToTab(context, index);
+        },
       ),
     );
   }

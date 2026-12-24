@@ -4,7 +4,6 @@ import '../main.dart';
 import '../navigation.dart';
 import 'common.dart';
 
-// Customers tab: list of all customers.
 class CustomerListScreen extends StatefulWidget {
   const CustomerListScreen({super.key});
 
@@ -13,10 +12,11 @@ class CustomerListScreen extends StatefulWidget {
 }
 
 class _CustomerListScreenState extends State<CustomerListScreen> {
+  // Connect to shared app data.
   final AppServices services = AppServices.instance;
 
-  // Popup form to add a new customer.
-  void _showAddCustomerDialog() {
+  // Opens popup to add a new customer.
+  void showAddCustomerDialog() {
     final nameController = TextEditingController();
     final phoneController = TextEditingController();
 
@@ -41,19 +41,18 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
               child: const Text('Cancel'),
             ),
             ElevatedButton(
               onPressed: () {
-                // Save only if name and phone are filled.
+                // Only save if both Name and Phone are not empty.
                 if (nameController.text.trim().isNotEmpty &&
                     phoneController.text.trim().isNotEmpty) {
                   setState(() {
-                    services.customers.add(
-                      name: nameController.text,
-                      phone: phoneController.text,
-                    );
+                    services.customers.add(nameController.text, phoneController.text);
                   });
                   Navigator.of(context).pop();
                 }
@@ -66,37 +65,39 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
     );
   }
 
-  // Build the customer list.
   @override
   Widget build(BuildContext context) {
-    final customers = services.customers.all;
+    final customers = services.customers.customers;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Customers')),
-      body: customers.isEmpty
-          ? const Center(child: Text('No customers'))
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: customers.length,
-              itemBuilder: (context, index) {
-                final customer = customers[index];
-                return Card(
-                  color: AppColors.surface,
-                  child: ListTile(
-                    leading: const Icon(Icons.person, color: AppColors.primary),
-                    title: Text(
-                      customer.name,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text(customer.phone),
-                  ),
-                );
-              },
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (customers.isEmpty) const Text('No customers'),
+
+          // Show one card for each customer.
+          for (final customer in customers)
+            Card(
+              color: AppColors.surface,
+              child: ListTile(
+                title: Text(
+                  customer.name,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: Text(customer.phone),
+              ),
             ),
-      floatingActionButton: AddFab(onPressed: _showAddCustomerDialog),
+        ],
+      ),
+      // Yellow circle "+" button.
+      floatingActionButton: AddFab(onPressed: showAddCustomerDialog),
+      // Bottom tab bar (tab 2 = Customers).
       bottomNavigationBar: AppBottomNavigation(
         currentIndex: 2,
-        onTabSelected: (index) => goToTab(context, index),
+        onTabSelected: (index) {
+          goToTab(context, index);
+        },
       ),
     );
   }

@@ -1,18 +1,13 @@
 import '../model/motorbike.dart';
 
-// Stores and manages motorbikes.
+// Stores and manages the list of motorbikes.
 class MotorbikeService {
-  final List<Motorbike> _motorbikes = [];
+  List<Motorbike> motorbikes = [];
 
-  // Read-only list of all bikes.
-  List<Motorbike> get all {
-    return List.unmodifiable(_motorbikes);
-  }
-
-  // Only the bikes that can be rented.
+  // Returns only bikes that are ready to rent.
   List<Motorbike> get available {
     List<Motorbike> result = [];
-    for (final bike in _motorbikes) {
+    for (final bike in motorbikes) {
       if (bike.isAvailable) {
         result.add(bike);
       }
@@ -20,10 +15,10 @@ class MotorbikeService {
     return result;
   }
 
-  // Only the bikes that are rented out.
+  // Returns only bikes that are currently rented.
   List<Motorbike> get rented {
     List<Motorbike> result = [];
-    for (final bike in _motorbikes) {
+    for (final bike in motorbikes) {
       if (!bike.isAvailable) {
         result.add(bike);
       }
@@ -31,23 +26,14 @@ class MotorbikeService {
     return result;
   }
 
-  // Check the input, then add a new bike.
-  Motorbike add({required String plateNumber, required double dailyPrice}) {
-    String cleanPlate = plateNumber.trim().toUpperCase();
-
-    if (cleanPlate.isEmpty) {
-      throw ArgumentError('Plate number is required');
-    }
-    if (dailyPrice <= 0) {
-      throw ArgumentError('Daily price must be greater than 0');
-    }
-
+  // Adds a new motorbike to the list.
+  Motorbike add(String plateNumber, double dailyPrice) {
     final bike = Motorbike(
-      id: 'M${_motorbikes.length + 1}',
-      plateNumber: cleanPlate,
+      id: 'M${motorbikes.length + 1}',
+      plateNumber: plateNumber.trim().toUpperCase(),
       dailyPrice: dailyPrice,
     );
-    _motorbikes.add(bike);
+    motorbikes.add(bike);
     return bike;
   }
 }

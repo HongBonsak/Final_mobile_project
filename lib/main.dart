@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'app_services.dart';
 import 'screens/home_screen.dart';
 
+// App starting point: loads sample data and opens HomeScreen.
 void main() {
   AppServices.instance.loadDemoData();
   runApp(const MotoRentApp());
@@ -27,7 +28,6 @@ class MotoRentApp extends StatelessWidget {
         appBarTheme: const AppBarTheme(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          elevation: 0,
         ),
       ),
       home: const HomeScreen(),
@@ -35,6 +35,7 @@ class MotoRentApp extends StatelessWidget {
   }
 }
 
+// App color palette used by all screens.
 class AppColors {
   static const Color primary = Color(0xFF1B3A6B);    // dark blue
   static const Color background = Color(0xFF9CC3F5); // light blue

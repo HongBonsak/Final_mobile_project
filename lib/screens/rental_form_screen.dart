@@ -13,6 +13,7 @@ class RentalFormScreen extends StatefulWidget {
 }
 
 class _RentalFormScreenState extends State<RentalFormScreen> {
+  // Connect to shared app data.
   final AppServices services = AppServices.instance;
 
   Customer? selectedCustomer;
@@ -21,7 +22,7 @@ class _RentalFormScreenState extends State<RentalFormScreen> {
   DateTime endDate = DateTime.now().add(const Duration(days: 1));
   String errorMessage = '';
 
-  // Calculate total days (minimum 1 day).
+  // Count how many days the customer rents the bike (minimum 1 day).
   int getRentalDays() {
     int days = endDate.difference(startDate).inDays;
     if (days < 1) {
@@ -39,6 +40,7 @@ class _RentalFormScreenState extends State<RentalFormScreen> {
       currentDate = endDate;
     }
 
+    // Pause until the user closes the date picker popup.
     DateTime? picked = await showDatePicker(
       context: context,
       initialDate: currentDate,
@@ -60,7 +62,7 @@ class _RentalFormScreenState extends State<RentalFormScreen> {
     });
   }
 
-  // Save the new rental when the user taps "Create Rental".
+  // Checks the inputs, saves the rental, and goes back to HomeScreen.
   void createRental() {
     if (selectedCustomer == null || selectedBike == null) {
       setState(() {
@@ -69,27 +71,21 @@ class _RentalFormScreenState extends State<RentalFormScreen> {
       return;
     }
 
-    try {
-      services.rentals.createRental(
-        selectedCustomer!,
-        selectedBike!,
-        startDate,
-        endDate,
-      );
-      Navigator.of(context).pop();
-    } catch (error) {
-      setState(() {
-        errorMessage = error.toString();
-      });
-    }
+    services.rentals.createRental(
+      selectedCustomer!,
+      selectedBike!,
+      startDate,
+      endDate,
+    );
+    Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
-    List<Customer> customers = services.customers.all;
+    List<Customer> customers = services.customers.customers;
     List<Motorbike> availableBikes = services.motorbikes.available;
 
-    // Build customer dropdown items using a simple for loop.
+    // Build customer dropdown options using a simple for loop.
     List<DropdownMenuItem<Customer>> customerItems = [];
     for (Customer customer in customers) {
       customerItems.add(
@@ -100,7 +96,7 @@ class _RentalFormScreenState extends State<RentalFormScreen> {
       );
     }
 
-    // Build motorbike dropdown items using a simple for loop.
+    // Build motorbike dropdown options using a simple for loop.
     List<DropdownMenuItem<Motorbike>> bikeItems = [];
     for (Motorbike bike in availableBikes) {
       bikeItems.add(
@@ -111,7 +107,7 @@ class _RentalFormScreenState extends State<RentalFormScreen> {
       );
     }
 
-    // Calculate total price.
+    // Calculate live total price.
     int days = getRentalDays();
     double total = 0.0;
     if (selectedBike != null) {
@@ -123,7 +119,7 @@ class _RentalFormScreenState extends State<RentalFormScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Customer dropdown
+          // 1. Customer dropdown
           DropdownButtonFormField<Customer>(
             initialValue: selectedCustomer,
             decoration: const InputDecoration(
@@ -139,7 +135,7 @@ class _RentalFormScreenState extends State<RentalFormScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Motorbike dropdown
+          // 2. Motorbike dropdown (only available bikes)
           DropdownButtonFormField<Motorbike>(
             initialValue: selectedBike,
             decoration: const InputDecoration(
@@ -155,7 +151,7 @@ class _RentalFormScreenState extends State<RentalFormScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Start date button
+          // 3. Start date button
           ListTile(
             tileColor: Colors.white,
             title: const Text('Start date'),
@@ -167,7 +163,7 @@ class _RentalFormScreenState extends State<RentalFormScreen> {
           ),
           const SizedBox(height: 8),
 
-          // End date button
+          // 4. End date button
           ListTile(
             tileColor: Colors.white,
             title: const Text('End date'),
@@ -179,27 +175,24 @@ class _RentalFormScreenState extends State<RentalFormScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Total price text
+          // 5. Total price display
           Text(
             'Total ($days day(s)): ${formatMoney(total)}',
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
 
-          // Show error message only if there is one
+          // Show error message only if needed.
           if (errorMessage.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: Text(
                 errorMessage,
-                style: const TextStyle(
-                  color: Colors.red,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
               ),
             ),
           const SizedBox(height: 20),
 
-          // Create button
+          // 6. Save button
           AppButton(
             label: 'Create Rental',
             onPressed: createRental,

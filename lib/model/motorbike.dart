@@ -1,7 +1,7 @@
-// A bike is either available or rented.
+// A bike can only be available or rented.
 enum MotorbikeStatus { available, rented }
 
-// A motorbike that can be rented.
+// Shape of one motorbike.
 class Motorbike {
   final String id;
   final String plateNumber;
@@ -15,7 +15,7 @@ class Motorbike {
     this.status = MotorbikeStatus.available,
   });
 
-  // True when the bike can be rented.
+  // Quick check: true if the bike is ready to rent.
   bool get isAvailable {
     return status == MotorbikeStatus.available;
   }

@@ -1,28 +1,10 @@
 import 'package:flutter/material.dart';
 import '../main.dart';
 
-// Yellow circle "+" button at the bottom-right corner.
-class AddFab extends StatelessWidget {
-  final VoidCallback onPressed;
-
-  const AddFab({super.key, required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    return FloatingActionButton(
-      onPressed: onPressed,
-      backgroundColor: AppColors.accent,
-      foregroundColor: AppColors.text,
-      shape: const CircleBorder(),
-      child: const Icon(Icons.add),
-    );
-  }
-}
-
-// 3-tab bottom bar: Home, Bikes, Customers.
+// Shared 3-tab bottom bar used by Home, Bikes, and Customers.
 class AppBottomNavigation extends StatelessWidget {
   final int currentIndex;
-  final ValueChanged<int> onTabSelected;
+  final Function(int) onTabSelected;
 
   const AppBottomNavigation({
     super.key,
@@ -48,10 +30,28 @@ class AppBottomNavigation extends StatelessWidget {
   }
 }
 
-// Full-width dark blue button used for main actions.
+// Shared yellow circle "+" button at the bottom-right corner.
+class AddFab extends StatelessWidget {
+  final VoidCallback onPressed;
+
+  const AddFab({super.key, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return FloatingActionButton(
+      onPressed: onPressed,
+      backgroundColor: AppColors.accent,
+      foregroundColor: AppColors.text,
+      shape: const CircleBorder(),
+      child: const Icon(Icons.add),
+    );
+  }
+}
+
+// Shared full-width dark blue button.
 class AppButton extends StatelessWidget {
   final String label;
-  final VoidCallback? onPressed;
+  final VoidCallback onPressed;
 
   const AppButton({
     super.key,
@@ -71,39 +71,6 @@ class AppButton extends StatelessWidget {
           foregroundColor: Colors.white,
         ),
         child: Text(label),
-      ),
-    );
-  }
-}
-
-// Small rounded label, such as "Available" or "Rented".
-class StatusBadge extends StatelessWidget {
-  final String label;
-  final Color color;
-  final Color textColor;
-
-  const StatusBadge({
-    super.key,
-    required this.label,
-    required this.color,
-    this.textColor = AppColors.text,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
-          color: textColor,
-        ),
       ),
     );
   }

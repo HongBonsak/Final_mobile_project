@@ -1,9 +1,9 @@
-// Show a date as day/month/year.
+// Turns a DateTime into simple text like "24/12/2026".
 String formatDate(DateTime date) {
   return '${date.day}/${date.month}/${date.year}';
 }
 
-// Show money with $ and 2 decimals.
+// Turns a number into money text like "$8.00".
 String formatMoney(double amount) {
   return '\$${amount.toStringAsFixed(2)}';
 }

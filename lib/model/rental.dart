@@ -1,6 +1,7 @@
 import 'customer.dart';
 import 'motorbike.dart';
 
+// Connects one Customer and one Motorbike with start/end dates.
 class Rental {
   final String id;
   final Customer customer;
@@ -27,6 +28,7 @@ class Rental {
     return days;
   }
 
+  // Total price = days * bike's daily price.
   double get totalFee {
     return rentalDays * motorbike.dailyPrice;
   }

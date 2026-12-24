@@ -1,4 +1,4 @@
-// A customer who rents motorbikes.
+// Shape of one customer.
 class Customer {
   final String id;
   final String name;
